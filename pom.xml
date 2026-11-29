@@ -12,7 +12,7 @@
 
   <groupId>io.vanillabp</groupId>
   <artifactId>hazelcast-shared-election-cache-parent</artifactId>
-  <version>1.0.0</version>
+  <version>1.0.1-SNAPSHOT</version>
   <packaging>pom</packaging>
   <name>VanillaBP shared election cache on Hazelcast</name>
   <description>An implementation of VanillaBP's WorkflowAdapterCache which lets the nodes of one application share their BPMS elections through an embedded Hazelcast cluster.</description>
