@@ -6,15 +6,18 @@ import org.slf4j.LoggerFactory;
 
 import com.hazelcast.core.HazelcastInstance;
 
+import io.quarkus.runtime.StartupEvent;
 import io.smallrye.config.SmallRyeConfig;
 import io.vanillabp.electioncache.hazelcast.ElectionCacheMember;
 import io.vanillabp.electioncache.hazelcast.ElectionCacheMessages;
+import io.vanillabp.electioncache.hazelcast.HazelcastElectionCacheProperties;
 import io.vanillabp.integration.adapter.migration.processservice.InMemoryWorkflowAdapterCache;
 import io.vanillabp.integration.runtime.config.QuarkusMigrationAdapterProperties;
 import io.vanillabp.integration.runtime.config.QuarkusMigrationAdapterPropertiesMapper;
 import io.vanillabp.integration.spi.WorkflowAdapterCache;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.inject.Instance;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Singleton;
@@ -54,6 +57,35 @@ public class HazelcastElectionCacheProducer {
   private ElectionCacheMember member;
 
   /**
+   * Checks the configuration of this cache when the application starts. Quarkus builds the cache
+   * bean only when the BPMS election first asks for it, and that can be hours later. A wrong
+   * value should end the start, as it does on Spring Boot, and not the first election (see
+   * decision 5 in the repository's DECISIONS.md).
+   *
+   * @param startup The event Quarkus fires when the application starts
+   * @throws IllegalStateException Naming the wrong property and how to fix it
+   */
+  void checkTheConfigurationAtStartup(
+      @Observes final StartupEvent startup) {
+
+    final var properties = configuration();
+    if (properties.isEnabled()) {
+      properties.validate();
+    }
+
+  }
+
+  private static HazelcastElectionCacheProperties configuration() {
+
+    return ConfigProvider
+        .getConfig()
+        .unwrap(SmallRyeConfig.class)
+        .getConfigMapping(VanillaBpElectionCacheProperties.class)
+        .toCore();
+
+  }
+
+  /**
    * The cache the nodes share, or the in-memory cache of the platform if this node could not join a
    * cluster. A producer cannot refuse to produce. So the fallback is built here, and not left to
    * the platform.
@@ -68,11 +100,7 @@ public class HazelcastElectionCacheProducer {
   public WorkflowAdapterCache hazelcastElectionCache(
       final Instance<HazelcastInstance> applicationsInstance) {
 
-    final var properties = ConfigProvider
-        .getConfig()
-        .unwrap(SmallRyeConfig.class)
-        .getConfigMapping(VanillaBpElectionCacheProperties.class)
-        .toCore();
+    final var properties = configuration();
 
     final var lifetimes = QuarkusMigrationAdapterPropertiesMapper.INSTANCE
         .toCore(

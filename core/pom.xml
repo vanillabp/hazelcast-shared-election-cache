@@ -25,14 +25,14 @@
       <groupId>org.slf4j</groupId>
       <artifactId>slf4j-api</artifactId>
     </dependency>
-
-    <!-- the election itself, to prove that a hint one node wrote routes the walk of
-         another one: the locator is what consults this cache in a running application -->
+    <!-- for IsoDuration, which reads a key holding a time in the same words as every key of the
+         platform. Both platform integrations bring this module anyway. The tests also use the
+         election itself, to prove that a hint one node wrote routes the walk of another one -->
     <dependency>
       <groupId>io.vanillabp.adapter</groupId>
       <artifactId>migration-adapter</artifactId>
-      <scope>test</scope>
     </dependency>
+
     <dependency>
       <groupId>io.vanillabp</groupId>
       <artifactId>test-utils</artifactId>

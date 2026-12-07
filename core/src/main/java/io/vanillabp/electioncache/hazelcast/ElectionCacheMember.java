@@ -93,7 +93,7 @@ public class ElectionCacheMember implements AutoCloseable {
     this.clusterName = clusterName;
     this.cache = new HazelcastElectionCache(
         instance, properties
-            .getMapName(), timeToLive, endedTimeToLive, new ElectionCacheFailures(properties.getFailureLogInterval()));
+            .getMapName(), timeToLive, endedTimeToLive, new ElectionCacheFailures(properties.failureLogInterval()));
     this.visibility = new ClusterVisibility(instance, clusterName, properties, timeToLive, endedTimeToLive);
     this.visibility.start();
 

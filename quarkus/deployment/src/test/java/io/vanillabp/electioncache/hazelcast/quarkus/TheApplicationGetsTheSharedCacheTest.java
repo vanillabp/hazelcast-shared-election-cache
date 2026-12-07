@@ -99,7 +99,7 @@ public class TheApplicationGetsTheSharedCacheTest {
     properties.setDiscovery(HazelcastElectionCacheProperties.Discovery.MEMBERS);
     properties.setMembers(List.of("127.0.0.1:15811", "127.0.0.1:15812"));
     properties.setPort(15812);
-    properties.setAloneReminderInterval(Duration.ofHours(1));
+    properties.setAloneReminderInterval("PT1H");
     return properties;
 
   }

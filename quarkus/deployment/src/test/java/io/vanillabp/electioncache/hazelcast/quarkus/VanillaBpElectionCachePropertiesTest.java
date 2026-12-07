@@ -91,8 +91,25 @@ public class VanillaBpElectionCachePropertiesTest {
     assertThat(mapped.getKubernetesNamespace()).isEqualTo("rides");
     assertThat(mapped.getBackupCount()).isZero();
     assertThat(mapped.isUseExistingInstance()).isFalse();
-    assertThat(mapped.getAloneReminderInterval()).isEqualTo(Duration.ofSeconds(30));
-    assertThat(mapped.getFailureLogInterval()).isEqualTo(Duration.ofSeconds(10));
+    assertThat(mapped.aloneReminderInterval()).isEqualTo(Duration.ofSeconds(30));
+    assertThat(mapped.failureLogInterval()).isEqualTo(Duration.ofSeconds(10));
+
+  }
+
+  @Test
+  @DisplayName("A time arrives as it was written, so SmallRye does not read a number as seconds")
+  public void aTimeArrivesAsItWasWritten() {
+
+    final var mapped = read(
+        Map
+            .of(
+                HazelcastElectionCacheProperties.ALONE_REMINDER_INTERVAL_PROPERTY,
+                "300",
+                HazelcastElectionCacheProperties.FAILURE_LOG_INTERVAL_PROPERTY,
+                "30s"));
+
+    assertThat(mapped.getAloneReminderInterval()).isEqualTo("300");
+    assertThat(mapped.getFailureLogInterval()).isEqualTo("30s");
 
   }
 

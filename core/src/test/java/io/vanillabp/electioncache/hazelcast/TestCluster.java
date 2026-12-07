@@ -107,7 +107,7 @@ final class TestCluster implements AutoCloseable {
     properties.setPort(Integer.parseInt(seeds.get(0).split(":")[1]));
     properties.setPortAutoIncrement(true);
     // a test needs no reminder every five minutes that it is alone
-    properties.setAloneReminderInterval(Duration.ofHours(1));
+    properties.setAloneReminderInterval("PT1H");
     properties.validate();
     return properties;
 

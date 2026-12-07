@@ -137,3 +137,44 @@ library on since.
 
 POMs written before this entry may still pin what a BOM manages. They are cleaned up in a change of
 their own. A new pin follows this entry from now on.
+
+### 5. An interval takes an ISO-8601 duration only, on both platforms
+
+Proposed on 2026-12-07, for the next patch release. The platform made the same change for its own
+keys, see decision 156 in adapter-platform-integration.
+
+**What was wrong.** `alone-reminder-interval` and `failure-log-interval` were bound as
+`java.time.Duration`, and each platform converted them in its own way. Spring Boot reads a number
+without a unit as milliseconds, and Quarkus reads it as seconds. Each of them also has a short form
+of its own, such as `30s`. So `alone-reminder-interval: 300` meant five minutes on Quarkus and 300
+milliseconds on Spring Boot, and neither said so. The message for a wrong interval even offered
+`30s` as an example.
+
+**What.** Both keys accept an ISO-8601 duration only, such as `PT30S` or `PT5M`. The defaults stay
+`PT5M` and `PT1M`. The core model keeps the values as text, as they were written. Spring Boot binds
+that text, and the Quarkus mapping binds it as a `String`, so neither platform converts anything.
+`HazelcastElectionCacheProperties.validate()` checks both keys first, with `IsoDuration` of the
+platform, and ends the start with one message for both. The message uses the platform's words. It
+shows the ISO form of what was probably meant, so the fix is a copy and paste. A number gets both
+readings, in milliseconds and in seconds, because only the old platform knew which one was meant.
+Zero, a negative value and anything shorter than a millisecond are refused as well, because a member
+cannot repeat a warning at such an interval.
+
+On Quarkus, the cache bean is built only when the BPMS election first asks for it. So the producer
+also checks the configuration when the application starts, and a wrong value ends the start on
+both platforms. Before, Quarkus found it at the first election.
+
+This only changes which values the keys accept. An application which wrote another form gets a
+message at its next start which says what to write. That is why a patch release may do it.
+
+**What it costs.** The getters of the two intervals return the text now, and two new methods,
+`aloneReminderInterval()` and `failureLogInterval()`, return the duration. The core module depends
+on the platform's `migration-adapter` for `IsoDuration`. Both platform integrations bring that
+module anyway. The keys of this cache and the keys of the platform are checked at different places.
+So an application which wrote both the wrong way may need two restarts: one for the platform's keys,
+one for these two.
+
+**Where it is referred to:** the javadoc of the two fields and of `validate()` in
+`HazelcastElectionCacheProperties`, the javadoc of the two methods in the Quarkus mapping
+`VanillaBpElectionCacheProperties`, the startup check in `HazelcastElectionCacheProducer`, and the section "A time is written as an ISO-8601 duration" in
+`README.md`.

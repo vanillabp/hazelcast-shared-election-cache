@@ -187,6 +187,54 @@ public class HazelcastElectionCacheAutoConfigurationTest {
   }
 
   @Test
+  @DisplayName("A number without a unit and a short form end the boot in one message, which says what to write")
+  public void timesNotWrittenAsIsoDurationsEndTheBoot() {
+
+    final var membersRunningBefore = runningMembers();
+
+    theApplication
+        .withPropertyValues(
+            "vanillabp.workflow-adapter-cache.hazelcast.alone-reminder-interval=300",
+            "vanillabp.workflow-adapter-cache.hazelcast.failure-log-interval=30s")
+        .run(context -> {
+          assertThat(context).hasFailed();
+          assertThat(context.getStartupFailure())
+              .rootCause()
+              .isInstanceOf(IllegalStateException.class)
+              .hasMessage(
+                  """
+                      A key which holds a time takes an ISO-8601 duration only, such as 'PT10S', 'PT5M' or 'P7D'. \
+                      Spring Boot and Quarkus read the other forms differently, so VanillaBP reads none of them. \
+                      Change these values:
+                        'vanillabp.workflow-adapter-cache.hazelcast.alone-reminder-interval' is 300, a number without a unit. \
+                      Spring Boot reads such a number as milliseconds and Quarkus as seconds, so VanillaBP reads neither. \
+                      Write an ISO-8601 duration: 'PT0.3S' if you meant 300 milliseconds, or 'PT5M' if you meant 300 seconds.
+                        'vanillabp.workflow-adapter-cache.hazelcast.failure-log-interval' is '30s'. \
+                      Write it as an ISO-8601 duration: 'PT30S'.""");
+          // the check runs before a member is started
+          assertThat(runningMembers()).isEqualTo(membersRunningBefore);
+        });
+
+  }
+
+  @Test
+  @DisplayName("An interval written as an ISO-8601 duration is read, and an unset one keeps its default")
+  public void timesWrittenAsIsoDurationsAreRead() {
+
+    theApplication
+        .withPropertyValues("vanillabp.workflow-adapter-cache.hazelcast.failure-log-interval=PT10S")
+        .run(context -> {
+          assertThat(context).hasNotFailed();
+          final var properties = context.getBean(SpringHazelcastElectionCacheProperties.class);
+          assertThat(properties.aloneReminderInterval()).isEqualTo(Duration.ofHours(1));
+          assertThat(properties.failureLogInterval()).isEqualTo(Duration.ofSeconds(10));
+          assertThat(new SpringHazelcastElectionCacheProperties().aloneReminderInterval())
+              .isEqualTo(Duration.ofMinutes(5));
+        });
+
+  }
+
+  @Test
   @DisplayName("A node which comes up alone says so, naming its cluster")
   public void aNodeWhichIsAloneSaysSo(
       final CapturedOutput output) {
@@ -248,7 +296,7 @@ public class HazelcastElectionCacheAutoConfigurationTest {
     properties.setMembers(SEEDS);
     properties.setPort(BASE_PORT);
     properties.setPortAutoIncrement(true);
-    properties.setAloneReminderInterval(Duration.ofHours(1));
+    properties.setAloneReminderInterval("PT1H");
     return properties;
 
   }
