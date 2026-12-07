@@ -295,16 +295,48 @@ get a cluster of their own even then.
 
 Built against **Hazelcast 5.7.0** (`com.hazelcast:hazelcast`, the community edition under the Apache
 2.0 license). The Kubernetes discovery is part of that artifact, so neither Kubernetes mode adds a
-dependency.
+dependency. 5.7 is the first Hazelcast which supports Java 25. The cache uses no Hazelcast API which
+is newer than 5.5, so it runs on 5.5 as well.
 
-|     Version      |                                                                                                                           What it means for a rolling restart                                                                                                                           |
-|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Hazelcast 5.7.x  | what this release is compiled against and tested with                                                                                                                                                                                                                                   |
-| other 5.x minors | members of incompatible versions do not join each other, so an upgrade of this dependency is part of the application's rolling-restart story: while two versions run side by side, each half is its own cluster and the hints are not shared. That costs probing walks and nothing else |
+Which Hazelcast an application gets depends on its platform:
 
-Fixes for security holes reach the community edition in minor releases, not right away. That is
-Hazelcast's own policy. Keep it in mind when you plan a release around a CVE (a published security
-issue).
+|      Application       |                                      Hazelcast it runs                                      |
+|------------------------|---------------------------------------------------------------------------------------------|
+| Spring Boot 4.0 or 4.1 | 5.5.0. The Spring Boot BOM manages Hazelcast, and it wins over the 5.7.0 this cache brings. |
+| Spring Boot 4.2        | 5.7.0, from the Spring Boot BOM                                                             |
+| Quarkus                | 5.7.0, from this cache. The Quarkus BOM does not manage Hazelcast.                          |
+
+Both 5.5.0 and 5.7.0 work. A Spring Boot 4.1 application which wants 5.7.0 sets the version itself.
+With `spring-boot-starter-parent` as its parent, the property is enough:
+
+```xml
+<properties>
+  <hazelcast.version>5.7.0</hazelcast.version>
+</properties>
+```
+
+An application which imports the Spring Boot BOM instead adds `com.hazelcast:hazelcast` with version
+5.7.0 to its own `dependencyManagement`.
+
+The community edition gets fixes only with a new minor version. That is Hazelcast's own policy. So
+5.5 gets no fixes any more, and a fix for a security hole means a minor upgrade. Keep it in mind when
+you plan a release around a CVE (a published security issue).
+
+### All nodes run the same minor version
+
+In the community edition, members of two minor versions, such as 5.5 and 5.7, never form one
+cluster. Hazelcast keeps the rolling upgrade from one minor version to the next for its
+Enterprise edition. The cluster refuses a node which starts with another minor version. That node
+shuts its Hazelcast member down and boots with VanillaBP's in-memory cache, as described above for a
+member which cannot start. It stays on the in-memory cache until it restarts again, even after all
+nodes with the old version are gone.
+
+Nothing fails. Each such node does not share the hints of the others, so it pays more probing walks.
+
+This happens whenever the minor version of Hazelcast changes, for example when an application moves
+from Spring Boot 4.1 to 4.2. To get one shared cache again, stop all nodes and start them again,
+instead of a rolling restart. After a rolling restart, a second rolling restart does the same: by
+then no node runs the old version any more.
 
 ### A native image is refused
 
