@@ -69,8 +69,12 @@
     <!-- the Camunda 7 adapter, which the tests of the platform modules boot with. A release
          of this repository raises it to the released version on its release branch -->
     <camunda7-adapter.version>2.0.0</camunda7-adapter.version>
-    <!-- the version members are compiled against, and therefore the version the cluster
-         of an application's nodes speaks - see the compatibility table in README.md -->
+    <!-- Hazelcast 5.7.0 rather than the 5.5.0 which Spring Boot 4.1 manages. 5.7 is the first
+         Hazelcast which supports Java 25, and the community edition gets fixes only with a new
+         minor version, so 5.5 gets none any more. An application whose Spring Boot BOM brings
+         5.5.0 still works: the code compiles against 5.5.0 and calls the same methods. All nodes
+         of one application must run the same minor version, see README.md. Remove this pin once
+         the Spring Boot version of this repository manages 5.7 or newer; Spring Boot 4.2 does. -->
     <hazelcast.version>5.7.0</hazelcast.version>
     <spring-boot.version>4.1.3</spring-boot.version>
     <quarkus.version>3.40.2</quarkus.version>
