@@ -1,6 +1,5 @@
 package io.vanillabp.electioncache.hazelcast.quarkus.runtime;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -185,20 +184,25 @@ public interface VanillaBpElectionCacheProperties {
     boolean useExistingInstance();
 
     /**
-     * How often a member which is alone in its cluster says so.
+     * How often a member which is alone in its cluster says so. It is bound as text, so SmallRye
+     * converts nothing. The core model checks that it is an ISO-8601 duration (see decision 5 in
+     * the repository's DECISIONS.md).
      *
-     * @return How often a member which is alone in its cluster says so
+     * @return How often a member which is alone in its cluster says so, as it was written
      */
     @WithDefault("PT5M")
-    Duration aloneReminderInterval();
+    String aloneReminderInterval();
 
     /**
      * How often a cache which cannot reach Hazelcast reports that it answers as if it were empty.
+     * It is bound as text, so SmallRye converts nothing. The core model checks that it is an
+     * ISO-8601 duration (see decision 5 in the repository's DECISIONS.md).
      *
-     * @return How often a failing cache reports that it answers as if it were empty
+     * @return How often a failing cache reports that it answers as if it were empty, as it was
+     *         written
      */
     @WithDefault("PT1M")
-    Duration failureLogInterval();
+    String failureLogInterval();
 
   }
 

@@ -4,6 +4,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.vanillabp.integration.adapter.migration.config.IsoDuration;
+
 /**
  * Everything this cache needs on top of what the platform already asks for. The properties
  * section is <code>vanillabp.workflow-adapter-cache.hazelcast</code>. This class is the one
@@ -258,13 +260,13 @@ public class HazelcastElectionCacheProperties {
    * read the startup log still sees the warning. And it is rare enough that the warning does not
    * become noise itself.
    */
-  public static final Duration DEFAULT_ALONE_REMINDER_INTERVAL = Duration.ofMinutes(5);
+  public static final String DEFAULT_ALONE_REMINDER_INTERVAL = "PT5M";
 
   /**
    * The failure interval if nothing is configured. It is shorter than the reminder of a member
    * which is alone. A cache which stops answering is news, but being alone is a state which lasts.
    */
-  public static final Duration DEFAULT_FAILURE_LOG_INTERVAL = Duration.ofMinutes(1);
+  public static final String DEFAULT_FAILURE_LOG_INTERVAL = "PT1M";
 
   /**
    * Whether the election cache runs on Hazelcast at all. Adding the dependency switches it on.
@@ -371,16 +373,20 @@ public class HazelcastElectionCacheProperties {
   /**
    * How often a member which is alone in its cluster says so. It is the only warning this cache
    * repeats. A cluster of one looks exactly like a working application, and it is the very
-   * failure which the shared cache was added to fix.
+   * failure which the shared cache was added to fix. The value is an ISO-8601 duration, such as
+   * <code>PT5M</code>. It is kept as text, so {@link #validate()} sees it as it was written (see
+   * decision 5 in the repository's DECISIONS.md).
    */
-  private Duration aloneReminderInterval = DEFAULT_ALONE_REMINDER_INTERVAL;
+  private String aloneReminderInterval = DEFAULT_ALONE_REMINDER_INTERVAL;
 
   /**
    * How often a failing cache reports that it answers as if it were empty. One line per failed
    * call would hide the cause of the failures. So the first failure of an interval is logged, and
-   * the rest are counted.
+   * the rest are counted. The value is an ISO-8601 duration, such as <code>PT1M</code>. It is kept
+   * as text, so {@link #validate()} sees it as it was written (see decision 5 in the repository's
+   * DECISIONS.md).
    */
-  private Duration failureLogInterval = DEFAULT_FAILURE_LOG_INTERVAL;
+  private String failureLogInterval = DEFAULT_FAILURE_LOG_INTERVAL;
 
   /**
    * Whether the election cache runs on Hazelcast at all.
@@ -705,11 +711,11 @@ public class HazelcastElectionCacheProperties {
   }
 
   /**
-   * How often a member which is alone in its cluster says so.
+   * How often a member which is alone in its cluster says so, as it was written.
    *
-   * @return How often a member which is alone says so
+   * @return An ISO-8601 duration such as <code>PT5M</code>, if {@link #validate()} accepted it
    */
-  public Duration getAloneReminderInterval() {
+  public String getAloneReminderInterval() {
 
     return aloneReminderInterval;
 
@@ -718,21 +724,34 @@ public class HazelcastElectionCacheProperties {
   /**
    * How often a member which is alone in its cluster says so.
    *
-   * @param aloneReminderInterval How often a member which is alone says so
+   * @param aloneReminderInterval An ISO-8601 duration such as <code>PT5M</code>. Every other form
+   *          ends the start in {@link #validate()}
    */
   public void setAloneReminderInterval(
-      final Duration aloneReminderInterval) {
+      final String aloneReminderInterval) {
 
     this.aloneReminderInterval = aloneReminderInterval;
 
   }
 
   /**
-   * How often a failing cache reports that it answers as if it were empty.
+   * How often a member which is alone in its cluster says so, as a duration. Call it only after
+   * {@link #validate()} accepted the value.
    *
-   * @return How often a failing cache reports that it answers as if it were empty
+   * @return How often a member which is alone says so
    */
-  public Duration getFailureLogInterval() {
+  public Duration aloneReminderInterval() {
+
+    return IsoDuration.parse(aloneReminderInterval);
+
+  }
+
+  /**
+   * How often a failing cache reports that it answers as if it were empty, as it was written.
+   *
+   * @return An ISO-8601 duration such as <code>PT1M</code>, if {@link #validate()} accepted it
+   */
+  public String getFailureLogInterval() {
 
     return failureLogInterval;
 
@@ -741,12 +760,25 @@ public class HazelcastElectionCacheProperties {
   /**
    * How often a failing cache reports that it answers as if it were empty.
    *
-   * @param failureLogInterval How often a failing cache reports that it answers as if it were empty
+   * @param failureLogInterval An ISO-8601 duration such as <code>PT1M</code>. Every other form
+   *          ends the start in {@link #validate()}
    */
   public void setFailureLogInterval(
-      final Duration failureLogInterval) {
+      final String failureLogInterval) {
 
     this.failureLogInterval = failureLogInterval;
+
+  }
+
+  /**
+   * How often a failing cache reports that it answers as if it were empty, as a duration. Call it
+   * only after {@link #validate()} accepted the value.
+   *
+   * @return How often a failing cache reports that it answers as if it were empty
+   */
+  public Duration failureLogInterval() {
+
+    return IsoDuration.parse(failureLogInterval);
 
   }
 
@@ -786,10 +818,26 @@ public class HazelcastElectionCacheProperties {
    * which configured nothing starts with the defaults. A configuration which names a way of
    * finding members, but not where they are, stops the start. That cannot be an accident which is
    * better ignored.
+   * <p>
+   * The keys which hold a time are checked first, and both in one message. They take an ISO-8601
+   * duration only, and the message shows what to write instead of any other form. These are the
+   * values an application of an older version may have written differently (see decision 5 in the
+   * repository's DECISIONS.md).
    *
    * @throws IllegalStateException Naming the wrong property and how to fix it
    */
   public void validate() {
+
+    final var timesNotWrittenAsIsoDurations = new ArrayList<String>();
+    IsoDuration
+        .whatIsWrongWith(ALONE_REMINDER_INTERVAL_PROPERTY, aloneReminderInterval, IsoDuration.Lowest.ONE_MILLISECOND)
+        .ifPresent(timesNotWrittenAsIsoDurations::add);
+    IsoDuration
+        .whatIsWrongWith(FAILURE_LOG_INTERVAL_PROPERTY, failureLogInterval, IsoDuration.Lowest.ONE_MILLISECOND)
+        .ifPresent(timesNotWrittenAsIsoDurations::add);
+    if (!timesNotWrittenAsIsoDurations.isEmpty()) {
+      throw IsoDuration.refusal(timesNotWrittenAsIsoDurations);
+    }
 
     if (!isSet(mapName)) {
       throw new IllegalStateException(
@@ -859,24 +907,6 @@ public class HazelcastElectionCacheProperties {
               taking its partitions down with it costs one probing walk per hint and nothing else. \
               Remove the property to use the default %d."""
               .formatted(BACKUP_COUNT_PROPERTY, backupCount, DEFAULT_BACKUP_COUNT));
-    }
-
-    validateInterval(aloneReminderInterval, ALONE_REMINDER_INTERVAL_PROPERTY, DEFAULT_ALONE_REMINDER_INTERVAL);
-    validateInterval(failureLogInterval, FAILURE_LOG_INTERVAL_PROPERTY, DEFAULT_FAILURE_LOG_INTERVAL);
-
-  }
-
-  private void validateInterval(
-      final Duration interval,
-      final String property,
-      final Duration defaultValue) {
-
-    if ((interval == null) || interval.isZero() || interval.isNegative()) {
-      throw new IllegalStateException(
-          """
-              The property '%s' is '%s' but has to be a positive duration (e.g. 'PT5M' or '30s')! \
-              Remove the property to use the default of %s."""
-              .formatted(property, interval, defaultValue));
     }
 
   }

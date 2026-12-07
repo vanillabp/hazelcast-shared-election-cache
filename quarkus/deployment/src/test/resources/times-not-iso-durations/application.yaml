@@ -1,0 +1,26 @@
+quarkus:
+  datasource:
+    db-kind: h2
+    jdbc:
+      url: jdbc:h2:mem:election-cache-times-not-iso-durations;DB_CLOSE_DELAY=-1
+vanillabp:
+  prioritized-adapters:
+    - c7
+  adapters:
+    c7:
+      type: camunda7
+      name-clash-avoidance: none
+  workflow-modules:
+    election-cache-test-module:
+      adapters:
+        c7:
+          resources-location: classpath:election-cache-test-module/processes/none
+  workflow-adapter-cache:
+    hazelcast:
+      cluster-name: quarkus-times-not-iso-durations-test
+      discovery: members
+      members:
+        - 127.0.0.1:15821
+      port: 15821
+      alone-reminder-interval: 300
+      failure-log-interval: 30s

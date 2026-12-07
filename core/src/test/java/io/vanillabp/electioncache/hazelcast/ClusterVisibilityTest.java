@@ -27,7 +27,7 @@ public class ClusterVisibilityTest {
     final var properties = TestCluster
         .properties("cluster-visibility-alone-test", TestCluster.seedRange());
     // often enough for the test to see the warning twice
-    properties.setAloneReminderInterval(Duration.ofMillis(100));
+    properties.setAloneReminderInterval("PT0.1S");
 
     final var member = ElectionCacheMember
         .start(properties, "taxi-ride", Duration.ofHours(1), Duration.ofMinutes(5), null);

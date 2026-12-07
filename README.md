@@ -254,6 +254,25 @@ A configuration may name a way of finding nodes but not say where they are. Then
 and the message names the property and how to fix it. An application without any configuration
 boots.
 
+### A time is written as an ISO-8601 duration
+
+The two intervals take an ISO-8601 duration only, such as `PT30S`, `PT5M` or `PT1H`, on both
+platforms. The keys of the platform which hold a time do the same. Spring Boot reads a number
+without a unit as milliseconds, and Quarkus reads it as seconds. Each of them also has a short form
+of its own, such as `30s`. So the same line could mean a thousand times more or less, depending on
+the platform. Every other form ends the boot, and the message shows what to write instead:
+
+```
+A key which holds a time takes an ISO-8601 duration only, such as 'PT10S', 'PT5M' or 'P7D'. Spring Boot and Quarkus read the other forms differently, so VanillaBP reads none of them. Change these values:
+  'vanillabp.workflow-adapter-cache.hazelcast.alone-reminder-interval' is 300, a number without a unit. Spring Boot reads such a number as milliseconds and Quarkus as seconds, so VanillaBP reads neither. Write an ISO-8601 duration: 'PT0.3S' if you meant 300 milliseconds, or 'PT5M' if you meant 300 seconds.
+  'vanillabp.workflow-adapter-cache.hazelcast.failure-log-interval' is '30s'. Write it as an ISO-8601 duration: 'PT30S'.
+```
+
+Both intervals have to be one millisecond or longer, so zero and a negative value end the boot as
+well. Version 1.0.0 of this cache still accepted the other forms. An application which wrote one
+gets this message at its first start with a later version, and it copies the ISO form from there.
+Decision 5 in [`DECISIONS.md`](./DECISIONS.md) has the reasons.
+
 ### Backups are a cost decision here
 
 A hint is only a hint. A node which goes down takes its partitions with it, and that costs the

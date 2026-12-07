@@ -151,7 +151,7 @@ public class HazelcastElectionCachePropertiesTest {
   }
 
   @Test
-  @DisplayName("A port outside the range, a backup count outside it, and an interval which is not one")
+  @DisplayName("A port outside the range and a backup count outside it")
   public void theNumbersAreChecked() {
 
     final var withoutAPort = new HazelcastElectionCacheProperties();
@@ -171,21 +171,88 @@ public class HazelcastElectionCachePropertiesTest {
         .hasMessageContaining(HazelcastElectionCacheProperties.BACKUP_COUNT_PROPERTY)
         .hasMessageContaining("probing walk");
 
-    final var withoutAReminder = new HazelcastElectionCacheProperties();
-    withoutAReminder.setAloneReminderInterval(Duration.ZERO);
-    assertThatThrownBy(withoutAReminder::validate)
-        .hasMessageContaining(HazelcastElectionCacheProperties.ALONE_REMINDER_INTERVAL_PROPERTY);
-
-    final var withoutAFailureInterval = new HazelcastElectionCacheProperties();
-    withoutAFailureInterval.setFailureLogInterval(null);
-    assertThatThrownBy(withoutAFailureInterval::validate)
-        .hasMessageContaining(HazelcastElectionCacheProperties.FAILURE_LOG_INTERVAL_PROPERTY);
-
     final var withoutADiscovery = new HazelcastElectionCacheProperties();
     withoutADiscovery.setDiscovery(null);
     assertThatThrownBy(withoutADiscovery::validate)
         .hasMessageContaining(HazelcastElectionCacheProperties.DISCOVERY_PROPERTY)
         .hasMessageContaining("auto-detect");
+
+  }
+
+  @Test
+  @DisplayName("The intervals default to five minutes and one minute, written in the ISO form")
+  public void theIntervalsDefaultToIsoDurations() {
+
+    final var properties = new HazelcastElectionCacheProperties();
+
+    assertThat(properties.getAloneReminderInterval()).isEqualTo("PT5M");
+    assertThat(properties.aloneReminderInterval()).isEqualTo(Duration.ofMinutes(5));
+    assertThat(properties.getFailureLogInterval()).isEqualTo("PT1M");
+    assertThat(properties.failureLogInterval()).isEqualTo(Duration.ofMinutes(1));
+
+  }
+
+  @Test
+  @DisplayName("An interval written as an ISO-8601 duration is read")
+  public void anIsoDurationIsRead() {
+
+    final var properties = new HazelcastElectionCacheProperties();
+    properties.setAloneReminderInterval("PT30S");
+    properties.setFailureLogInterval(" PT0.5S ");
+
+    properties.validate();
+
+    assertThat(properties.aloneReminderInterval()).isEqualTo(Duration.ofSeconds(30));
+    assertThat(properties.failureLogInterval()).isEqualTo(Duration.ofMillis(500));
+
+  }
+
+  @Test
+  @DisplayName("A number without a unit and a short form end the start in one message, which says what to write")
+  public void otherFormsEndTheStartInOneMessage() {
+
+    final var properties = new HazelcastElectionCacheProperties();
+    properties.setAloneReminderInterval("300");
+    properties.setFailureLogInterval("30s");
+
+    assertThatThrownBy(properties::validate)
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessage("""
+            A key which holds a time takes an ISO-8601 duration only, such as 'PT10S', 'PT5M' or 'P7D'. \
+            Spring Boot and Quarkus read the other forms differently, so VanillaBP reads none of them. \
+            Change these values:
+              'vanillabp.workflow-adapter-cache.hazelcast.alone-reminder-interval' is 300, a number without a unit. \
+            Spring Boot reads such a number as milliseconds and Quarkus as seconds, so VanillaBP reads neither. \
+            Write an ISO-8601 duration: 'PT0.3S' if you meant 300 milliseconds, or 'PT5M' if you meant 300 seconds.
+              'vanillabp.workflow-adapter-cache.hazelcast.failure-log-interval' is '30s'. \
+            Write it as an ISO-8601 duration: 'PT30S'.""");
+
+  }
+
+  @Test
+  @DisplayName("Zero, a negative interval and an empty one end the start")
+  public void zeroNegativeAndEmptyEndTheStart() {
+
+    final var zero = new HazelcastElectionCacheProperties();
+    zero.setAloneReminderInterval("PT0S");
+    assertThatThrownBy(zero::validate)
+        .hasMessageContaining(
+            "'vanillabp.workflow-adapter-cache.hazelcast.alone-reminder-interval' is 'PT0S', which is zero. "
+                + "Write one millisecond or longer, such as 'PT5S'.");
+
+    final var negative = new HazelcastElectionCacheProperties();
+    negative.setFailureLogInterval("-PT1M");
+    assertThatThrownBy(negative::validate)
+        .hasMessageContaining(
+            "'vanillabp.workflow-adapter-cache.hazelcast.failure-log-interval' is '-PT1M', which is negative. "
+                + "Write one millisecond or longer, such as 'PT5S'.");
+
+    final var empty = new HazelcastElectionCacheProperties();
+    empty.setFailureLogInterval(null);
+    assertThatThrownBy(empty::validate)
+        .hasMessageContaining(
+            "'vanillabp.workflow-adapter-cache.hazelcast.failure-log-interval' is empty. "
+                + "Write an ISO-8601 duration such as 'PT5S', or remove the key to keep the default.");
 
   }
 

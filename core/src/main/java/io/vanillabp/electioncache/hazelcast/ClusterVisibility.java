@@ -104,7 +104,7 @@ public class ClusterVisibility implements AutoCloseable {
         .scheduleWithFixedDelay(
             this::warnWhileAlone,
             0,
-            properties.getAloneReminderInterval().toMillis(),
+            properties.aloneReminderInterval().toMillis(),
             TimeUnit.MILLISECONDS);
 
   }
