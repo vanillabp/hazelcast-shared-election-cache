@@ -252,7 +252,14 @@ public class HazelcastElectionCachePropertiesTest {
     assertThatThrownBy(empty::validate)
         .hasMessageContaining(
             "'vanillabp.workflow-adapter-cache.hazelcast.failure-log-interval' is empty. "
-                + "Write an ISO-8601 duration such as 'PT5S', or remove the key to keep the default.");
+                + "Write an ISO-8601 duration such as 'PT5S', or remove the key to keep the default 'PT1M'.");
+
+    final var emptyReminder = new HazelcastElectionCacheProperties();
+    emptyReminder.setAloneReminderInterval(" ");
+    assertThatThrownBy(emptyReminder::validate)
+        .hasMessageContaining(
+            "'vanillabp.workflow-adapter-cache.hazelcast.alone-reminder-interval' is empty. "
+                + "Write an ISO-8601 duration such as 'PT5S', or remove the key to keep the default 'PT5M'.");
 
   }
 
