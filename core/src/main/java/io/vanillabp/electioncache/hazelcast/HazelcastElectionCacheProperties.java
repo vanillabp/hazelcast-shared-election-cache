@@ -830,10 +830,12 @@ public class HazelcastElectionCacheProperties {
 
     final var timesNotWrittenAsIsoDurations = new ArrayList<String>();
     IsoDuration
-        .whatIsWrongWith(ALONE_REMINDER_INTERVAL_PROPERTY, aloneReminderInterval, IsoDuration.Lowest.ONE_MILLISECOND)
+        .whatIsWrongWith(ALONE_REMINDER_INTERVAL_PROPERTY, aloneReminderInterval, IsoDuration.Lowest.ONE_MILLISECOND,
+            IsoDuration.parse(DEFAULT_ALONE_REMINDER_INTERVAL))
         .ifPresent(timesNotWrittenAsIsoDurations::add);
     IsoDuration
-        .whatIsWrongWith(FAILURE_LOG_INTERVAL_PROPERTY, failureLogInterval, IsoDuration.Lowest.ONE_MILLISECOND)
+        .whatIsWrongWith(FAILURE_LOG_INTERVAL_PROPERTY, failureLogInterval, IsoDuration.Lowest.ONE_MILLISECOND,
+            IsoDuration.parse(DEFAULT_FAILURE_LOG_INTERVAL))
         .ifPresent(timesNotWrittenAsIsoDurations::add);
     if (!timesNotWrittenAsIsoDurations.isEmpty()) {
       throw IsoDuration.refusal(timesNotWrittenAsIsoDurations);
