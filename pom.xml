@@ -12,7 +12,7 @@
 
   <groupId>io.vanillabp</groupId>
   <artifactId>hazelcast-shared-election-cache-parent</artifactId>
-  <version>1.0.1-SNAPSHOT</version>
+  <version>1.0.1</version>
   <packaging>pom</packaging>
   <name>VanillaBP shared election cache on Hazelcast</name>
   <description>An implementation of VanillaBP's WorkflowAdapterCache which lets the nodes of one application share their BPMS elections through an embedded Hazelcast cluster.</description>
@@ -67,7 +67,7 @@
     <lombok.version>1.18.48</lombok.version>
     <!-- a snapshot until the platform's next patch release: the core uses its IsoDuration, which
          reads a key holding a time in the same words as every key of the platform -->
-    <adapter-platform.version>2.0.1-SNAPSHOT</adapter-platform.version>
+    <adapter-platform.version>2.0.1</adapter-platform.version>
     <!-- the Camunda 7 adapter, which the tests of the platform modules boot with. A release
          of this repository raises it to the released version on its release branch -->
     <camunda7-adapter.version>2.0.0</camunda7-adapter.version>
