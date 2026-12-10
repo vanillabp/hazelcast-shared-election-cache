@@ -79,7 +79,7 @@
          the Spring Boot version of this repository manages 5.7 or newer; Spring Boot 4.2 does. -->
     <hazelcast.version>5.7.0</hazelcast.version>
     <spring-boot.version>4.1.3</spring-boot.version>
-    <quarkus.version>3.40.2</quarkus.version>
+    <quarkus.version>4.0.1</quarkus.version>
   </properties>
 
   <dependencyManagement>
