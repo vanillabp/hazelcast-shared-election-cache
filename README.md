@@ -368,11 +368,15 @@ the log, and the heap of the map in Hazelcast's own metrics.
 
 You start `Release 🚀` by hand with the version to release. It publishes to Maven Central from a
 release branch and leaves a tag and a draft release. Then it opens the pull request which brings the
-new version number back into main.
+new version number back into the branch you started it on.
 
-It refuses to run while a POM still names a SNAPSHOT. Until VanillaBP 2.0 is released, that is every
-run. The workflow sets this repository's own version, so a SNAPSHOT which is left is a dependency on
-something unreleased, and Maven Central rejects that anyway. Two of them have to be released first:
+It runs no tests: it refuses a commit which has not passed all of them before. That commit can be on
+a hotfix branch. Start the workflow *Nightly against the platform snapshot* on that branch first,
+which tests and publishes nothing.
+
+It also refuses to run while a POM still names a SNAPSHOT. Until VanillaBP 2.0 is released, that is
+every run. The workflow sets this repository's own version, so a SNAPSHOT which is left is a
+dependency on something unreleased, and Maven Central rejects that anyway. Two of them have to be released first:
 the platform, and the Camunda 7 adapter which the tests of the platform modules boot with. The
 workflow then raises both to their released versions on the release branch.
 
