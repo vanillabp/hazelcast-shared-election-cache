@@ -74,8 +74,10 @@ Otherwise the documentation shows a constructor without parameters which does no
 
 Two javadoc blocks in a row are the gap neither tool sees. Javadoc keeps the last block before an
 element and silently drops the earlier ones. So a comment somebody wrote and kept up to date appears
-nowhere. `bin/check-orphaned-javadoc.sh` finds that shape. A block it reports describes something,
-usually the element next to it. Move it back there instead of deleting it.
+nowhere.
+[`check-orphaned-javadoc.sh`](https://github.com/vanillabp/maven-release-parent#shared-build-files)
+finds that shape. A block it reports describes something, usually the element next to it. Move it
+back there instead of deleting it.
 
 No test here needs Docker or a network. Two Hazelcast members in one JVM are the cheapest cluster
 there is, and the tests use exactly that. One node writes a hint, another one reads it, and the
@@ -152,12 +154,17 @@ another branch may have taken the decision number you used. Once a pull request 
 `see decision 2` in a Java file can no longer be corrected on GitHub:
 
 ```bash
-bin/check-decision-numbers.sh
+script=$(curl -fsSL https://raw.githubusercontent.com/vanillabp/maven-release-parent/main/.github/scripts/check-decision-numbers.sh) && bash -c "$script"
 ```
 
-After you corrected a number, `bin/check-decision-citations.sh` tells you whether every citation of
-a decision still points at an entry of `DECISIONS.md`. The *Checks* workflow runs it on every pull
-request.
+All VanillaBP repositories share this script. It lives in
+[maven-release-parent](https://github.com/vanillabp/maven-release-parent#shared-build-files). The
+other check scripts run with the same command and their own name.
+
+After you corrected a number,
+[`check-decision-citations.sh`](https://github.com/vanillabp/maven-release-parent#shared-build-files)
+tells you whether every citation of a decision still points at an entry of `DECISIONS.md`. The
+*Checks* workflow runs it on every pull request.
 
 The *Build and publish snapshots* workflow builds and tests every pull request. It publishes nothing
 from a branch. A red check tells you something about your change. Read the log and fix what it says.
