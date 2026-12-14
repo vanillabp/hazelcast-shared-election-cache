@@ -64,6 +64,12 @@
          the distance between a passing build and the rule is readable without opening
          the report -->
     <coverage.rule>90</coverage.rule>
+    <!-- Keeps a parent POM out of Maven Central, see central-publishing-maven-plugin below.
+         Each parent POM of this repository sets it to its own artifactId, this one
+         included. A module inherits the value of its nearest parent. That does no
+         harm: the plugin compares the value with the artifactId of the module it runs in,
+         and a module is never its own parent. -->
+    <central.publishing.excluded>hazelcast-shared-election-cache-parent</central.publishing.excluded>
     <lombok.version>1.18.48</lombok.version>
     <!-- a snapshot until the platform's next patch release: the core uses its IsoDuration, which
          reads a key holding a time in the same words as every key of the platform -->
@@ -268,6 +274,26 @@
           <artifactId>quarkus-maven-plugin</artifactId>
           <version>${quarkus.version}</version>
         </plugin>
+        <plugin>
+          <!-- What the profile 'central-portal' of the release parent and the profile
+               'publish-snapshots' below run in the deploy phase, for a snapshot and for a
+               release alike. It gathers every module of the reactor into one upload.
+               A module which is not published sets 'skip.central.release'. That property
+               cannot keep a parent POM out, because every module below the parent would
+               inherit it. So a parent POM names itself in 'central.publishing.excluded'
+               instead.
+               A parent POM need not be published. The published POM of a module names no
+               parent, see flatten-maven-plugin below. And Sonatype limits how many files
+               the namespace io.vanillabp may publish in a month. Every file comes with a
+               signature and with checksums, so a parent POM costs a release several. -->
+          <groupId>org.sonatype.central</groupId>
+          <artifactId>central-publishing-maven-plugin</artifactId>
+          <configuration>
+            <excludeArtifacts>
+              <excludeArtifact>${central.publishing.excluded}</excludeArtifact>
+            </excludeArtifacts>
+          </configuration>
+        </plugin>
       </plugins>
     </pluginManagement>
     <plugins>
@@ -298,6 +324,50 @@
               <goal>report</goal>
             </goals>
             <phase>verify</phase>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- The POM an application reads is written here, and it stands on its own. The mode
+           'oss' writes every version out, drops the parent and with it our
+           dependencyManagement, and keeps what Maven Central asks for: name, description,
+           license, developers, scm.
+           So no parent POM of this repository has to be published, see
+           central-publishing-maven-plugin above. And what an application resolves comes
+           from the module alone, not from a chain of parents it never sees.
+           The modules keep their parents in the source. Only the file which is installed
+           and published changes. PublishedPomsTest in the module coverage-gate reads that
+           file. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>flatten-maven-plugin</artifactId>
+        <version>1.10.1</version>
+        <configuration>
+          <updatePomFile>true</updatePomFile>
+          <flattenMode>oss</flattenMode>
+          <!-- version 1.10.0 moved the file into target. PublishedPoms of the platform's
+               test-utils reads it from the directory of the module. -->
+          <outputDirectory>${project.basedir}</outputDirectory>
+          <pomElements>
+            <!-- where we deploy is nothing an application can act on. Today only the profile
+                 'publish-snapshots' names a repository, and this keeps it out of the
+                 published POMs. -->
+            <distributionManagement>remove</distributionManagement>
+          </pomElements>
+        </configuration>
+        <executions>
+          <execution>
+            <id>flatten</id>
+            <goals>
+              <goal>flatten</goal>
+            </goals>
+            <phase>process-resources</phase>
+          </execution>
+          <execution>
+            <id>flatten-clean</id>
+            <goals>
+              <goal>clean</goal>
+            </goals>
+            <phase>clean</phase>
           </execution>
         </executions>
       </plugin>

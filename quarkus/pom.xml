@@ -17,6 +17,11 @@
     <module>deployment</module>
   </modules>
 
+  <properties>
+    <!-- this parent POM is not published, see 'central.publishing.excluded' in the root POM -->
+    <central.publishing.excluded>hazelcast-shared-election-cache-quarkus-parent</central.publishing.excluded>
+  </properties>
+
   <build>
     <pluginManagement>
       <plugins>
