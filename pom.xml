@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" child.project.url.inherit.append.path="false" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
   <!-- brings the plugins and the two profiles a release to Maven Central needs
@@ -16,6 +16,13 @@
   <packaging>pom</packaging>
   <name>VanillaBP shared election cache on Hazelcast</name>
   <description>An implementation of VanillaBP's WorkflowAdapterCache which lets the nodes of one application share their BPMS elections through an embedded Hazelcast cluster.</description>
+  <!-- A child inherits this address and the three <scm> ones with its own artifactId
+       appended, unless it is told not to. With a parent between the root and a module, the
+       core named 'https://www.vanillabp.io/hazelcast-shared-election-cache-shared-parent/hazelcast-shared-election-cache',
+       and there is no page there. Since the flatten mode is 'oss', every published POM
+       carries its own copy of these addresses. The four 'inherit.append.path' attributes
+       turn the appending off: one on <project> above for this address, three on <scm>
+       below. So every artifact names the same addresses as this POM. -->
   <url>https://www.vanillabp.io</url>
 
   <licenses>
@@ -35,13 +42,14 @@
   </developers>
 
   <modules>
+    <module>shared-parent</module>
     <module>core</module>
     <module>spring-boot</module>
     <module>quarkus</module>
     <module>test-coverage-report</module>
   </modules>
 
-  <scm>
+  <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false" child.scm.url.inherit.append.path="false">
     <connection>scm:git:https://github.com/vanillabp/hazelcast-shared-election-cache.git</connection>
     <developerConnection>scm:git:https://github.com/vanillabp/hazelcast-shared-election-cache.git</developerConnection>
     <url>https://github.com/vanillabp/hazelcast-shared-election-cache/tree/main</url>
@@ -70,6 +78,8 @@
          harm: the plugin compares the value with the artifactId of the module it runs in,
          and a module is never its own parent. -->
     <central.publishing.excluded>hazelcast-shared-election-cache-parent</central.publishing.excluded>
+    <!-- Spring Boot manages Lombok and Quarkus does not, so the Quarkus modules need a version
+         of their own. Remove this pin once the Quarkus BOM manages Lombok too. -->
     <lombok.version>1.18.48</lombok.version>
     <!-- a snapshot until the platform's next patch release: the core uses its IsoDuration, which
          reads a key holding a time in the same words as every key of the platform -->
@@ -84,28 +94,18 @@
          of one application must run the same minor version, see README.md. Remove this pin once
          the Spring Boot version of this repository manages 5.7 or newer; Spring Boot 4.2 does. -->
     <hazelcast.version>5.7.0</hazelcast.version>
-    <spring-boot.version>4.1.3</spring-boot.version>
-    <quarkus.version>3.40.2</quarkus.version>
+    <!-- A platform version stands in the POM which imports that platform's BOM, next to the
+         import which reads it, and not here. This POM imports neither BOM. Spring Boot is in
+         spring-boot/pom.xml, Quarkus in quarkus/pom.xml. -->
   </properties>
 
+  <!-- Every module inherits this POM, the Spring Boot modules and the Quarkus modules alike.
+       An entry here beats the BOM of both platforms in every module. So a library which a
+       platform BOM manages gets no entry here, unless it is meant to beat that BOM. The
+       platform modules take it from their own BOM, and the modules which both platforms use
+       take it from shared-parent/pom.xml. See decision 4 in the repository's DECISIONS.md. -->
   <dependencyManagement>
     <dependencies>
-      <!-- Platforms -->
-      <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-dependencies</artifactId>
-        <version>${spring-boot.version}</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
-      <dependency>
-        <groupId>io.quarkus</groupId>
-        <artifactId>quarkus-bom</artifactId>
-        <version>${quarkus.version}</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
-
       <!-- the cache itself: an embedded member, not a client of a cluster somebody
            operates (see decision 1 in the repository's DECISIONS.md) -->
       <dependency>
@@ -268,11 +268,6 @@
               <sourceFileExclude>**/*$$accessor.java</sourceFileExclude>
             </sourceFileExcludes>
           </configuration>
-        </plugin>
-        <plugin>
-          <groupId>io.quarkus</groupId>
-          <artifactId>quarkus-maven-plugin</artifactId>
-          <version>${quarkus.version}</version>
         </plugin>
         <plugin>
           <!-- What the profile 'central-portal' of the release parent and the profile

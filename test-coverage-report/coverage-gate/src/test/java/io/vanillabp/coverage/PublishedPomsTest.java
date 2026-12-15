@@ -77,4 +77,14 @@ public class PublishedPomsTest {
 
   }
 
+  @Test
+  @DisplayName("no module of this repository gets the BOMs of both platforms")
+  public void noModuleGetsTheBomsOfBothPlatforms() {
+
+    PublishedPoms
+        .ofTheRepositoryUnderTest(PublishedPoms.THE_FLATTENED_POM)
+        .onlyOnePlatformBomPerModule();
+
+  }
+
 }

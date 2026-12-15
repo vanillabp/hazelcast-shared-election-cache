@@ -12,6 +12,26 @@
   <name>VanillaBP shared election cache on Hazelcast - Spring Boot</name>
   <description>Spring Boot auto-configuration contributing the Hazelcast election cache, which replaces VanillaBP's in-memory default.</description>
 
+  <properties>
+    <!-- Here, next to the BOM import below which reads it. This is the only Spring Boot
+         module of the repository, so it imports the BOM itself. -->
+    <spring-boot.version>4.1.3</spring-boot.version>
+  </properties>
+
+  <!-- Hazelcast stays at the version of the root POM. A managed entry of a parent beats
+       every import, see the comment at 'hazelcast.version' there. -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${spring-boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
   <dependencies>
     <dependency>
       <groupId>io.vanillabp</groupId>

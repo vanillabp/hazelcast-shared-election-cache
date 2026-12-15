@@ -9,6 +9,11 @@
       "enabled": false
     },
     {
+      "description": "The modules which both platforms use take the older of the two versions which the Spring Boot BOM and the Quarkus BOM manage. Those versions move when the older BOM moves, never on their own, so Renovate leaves the file which holds them alone. SharedVersionsTest checks them against both BOMs.",
+      "matchFileNames": ["shared-parent/pom.xml"],
+      "enabled": false
+    },
+    {
       "description": "Hazelcast decides which cluster versions this cache can join, and the README names the range it was tested against. Members of incompatible versions do not join each other, so an upgrade is part of an application's rolling-restart story and comes as a PR to look at and to carry into the README.",
       "matchPackageNames": ["com.hazelcast:*"],
       "matchUpdateTypes": ["minor", "major"],

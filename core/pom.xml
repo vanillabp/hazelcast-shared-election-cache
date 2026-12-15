@@ -4,8 +4,9 @@
 
   <parent>
     <groupId>io.vanillabp</groupId>
-    <artifactId>hazelcast-shared-election-cache-parent</artifactId>
+    <artifactId>hazelcast-shared-election-cache-shared-parent</artifactId>
     <version>1.0.2-SNAPSHOT</version>
+    <relativePath>../shared-parent/pom.xml</relativePath>
   </parent>
 
   <artifactId>hazelcast-shared-election-cache</artifactId>

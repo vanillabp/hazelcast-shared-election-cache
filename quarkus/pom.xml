@@ -20,11 +20,46 @@
   <properties>
     <!-- this parent POM is not published, see 'central.publishing.excluded' in the root POM -->
     <central.publishing.excluded>hazelcast-shared-election-cache-quarkus-parent</central.publishing.excluded>
+    <!-- Here, next to the BOM import below which reads it, and not in the root POM -->
+    <quarkus.version>3.40.2</quarkus.version>
   </properties>
+
+  <!-- Hazelcast stays at the version of the root POM, because the Quarkus BOM does not
+       manage it -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>io.quarkus</groupId>
+        <artifactId>quarkus-bom</artifactId>
+        <version>${quarkus.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <!-- for the tests only. Spring Boot manages AssertJ and Quarkus does not, so this
+             is the version Spring Boot 4.1.3 manages. Renovate raises it like any library
+             which no BOM of this module manages. Remove it once the Quarkus BOM manages
+             AssertJ. -->
+        <groupId>org.assertj</groupId>
+        <artifactId>assertj-core</artifactId>
+        <version>3.27.7</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
 
   <build>
     <pluginManagement>
       <plugins>
+        <plugin>
+          <groupId>io.quarkus</groupId>
+          <artifactId>quarkus-maven-plugin</artifactId>
+          <version>${quarkus.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>io.quarkus</groupId>
+          <artifactId>quarkus-extension-maven-plugin</artifactId>
+          <version>${quarkus.version}</version>
+        </plugin>
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>
           <configuration>
