@@ -73,10 +73,10 @@
     <lombok.version>1.18.48</lombok.version>
     <!-- a snapshot until the platform's next patch release: the core uses its IsoDuration, which
          reads a key holding a time in the same words as every key of the platform -->
-    <adapter-platform.version>2.0.1</adapter-platform.version>
+    <adapter-platform.version>2.0.2-SNAPSHOT</adapter-platform.version>
     <!-- the Camunda 7 adapter, which the tests of the platform modules boot with. A release
          of this repository raises it to the released version on its release branch -->
-    <camunda7-adapter.version>2.0.0</camunda7-adapter.version>
+    <camunda7-adapter.version>2.0.2-SNAPSHOT</camunda7-adapter.version>
     <!-- Hazelcast 5.7.0 rather than the 5.5.0 which Spring Boot 4.1 manages. 5.7 is the first
          Hazelcast which supports Java 25, and the community edition gets fixes only with a new
          minor version, so 5.5 gets none any more. An application whose Spring Boot BOM brings
