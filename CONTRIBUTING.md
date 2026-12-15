@@ -102,6 +102,25 @@ version, scope and exclusions into a dependency, but not the optional flag. So t
 says nothing at all about that dependency. That is how Lombok reached the runtime classpath of every
 application, here and in the platform.
 
+## Every module declares what it uses
+
+A module often uses a library which it does not declare, because another dependency brings it
+along. That works until the other dependency leaves. Then a module nobody touched breaks, at
+`testCompile` or in the javadoc gate. So a module declares every library its code and its tests
+use, with the scope it needs. `mvn dependency:analyze` lists two cases:
+
+- **Used undeclared dependencies.** Declare each one in the module which uses it. A class used
+  only by the tests gets scope `test`.
+- **Declared unused dependencies.** Read them, do not obey them. The plugin reads bytecode, so it
+  calls a dependency unused which is needed only at run time, by javadoc or by an annotation
+  processor. The JUnit engine, the BPMS adapter the tests boot with and its database are of this
+  kind. Such a dependency stays, with a comment which says why.
+
+Whoever removes a dependency builds the module and runs the javadoc gate, because javadoc reads
+the annotations of every class it resolves, and the compiler does not: `mvn install` does both.
+The build does not run `dependency:analyze` with `failOnWarning`. It would fail on every
+dependency of the second kind until each one is excluded by name.
+
 ## A POM comment says what this POM does
 
 A comment in a POM says what this POM sets, and why that differs from what it would get anyway. It

@@ -44,6 +44,23 @@
         <artifactId>assertj-core</artifactId>
         <version>3.27.7</version>
       </dependency>
+      <dependency>
+        <!-- The Quarkus BOM does not manage the SLF4J API, and Quarkus itself is built with
+             2.0.18. The core module, which both platforms use, takes the same version from
+             shared-parent/pom.xml. Remove this pin once the Quarkus BOM manages it. -->
+        <groupId>org.slf4j</groupId>
+        <artifactId>slf4j-api</artifactId>
+        <version>2.0.18</version>
+      </dependency>
+      <dependency>
+        <!-- for the tests only. quarkus-junit-internal brings it, because QuarkusUnitTest
+             takes the application as a ShrinkWrap archive. The Quarkus BOM does not manage
+             it, so this is the version quarkus-junit-internal 3.40.2 brings. Remove this pin
+             once the Quarkus BOM manages it. -->
+        <groupId>org.jboss.shrinkwrap</groupId>
+        <artifactId>shrinkwrap-api</artifactId>
+        <version>1.2.6</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 
