@@ -78,9 +78,6 @@
          harm: the plugin compares the value with the artifactId of the module it runs in,
          and a module is never its own parent. -->
     <central.publishing.excluded>hazelcast-shared-election-cache-parent</central.publishing.excluded>
-    <!-- Spring Boot manages Lombok and Quarkus does not, so the Quarkus modules need a version
-         of their own. Remove this pin once the Quarkus BOM manages Lombok too. -->
-    <lombok.version>1.18.48</lombok.version>
     <!-- a snapshot until the platform's next patch release: the core uses its IsoDuration, which
          reads a key holding a time in the same words as every key of the platform -->
     <adapter-platform.version>2.0.2-SNAPSHOT</adapter-platform.version>
@@ -182,18 +179,6 @@
         <artifactId>hazelcast-shared-election-cache</artifactId>
         <version>${project.version}</version>
       </dependency>
-
-      <!-- 'provided' here and again at every declaration below: Lombok translates the
-           source and has no work left once the class file exists, so no application using
-           our artifacts may find it on its runtime classpath. Writing 'optional' here did
-           not do that. Maven copies a managed version, scope and exclusions into a
-           dependency, but not the optional flag, so the POMs we publish said nothing. -->
-      <dependency>
-        <groupId>org.projectlombok</groupId>
-        <artifactId>lombok</artifactId>
-        <version>${lombok.version}</version>
-        <scope>provided</scope>
-      </dependency>
     </dependencies>
   </dependencyManagement>
 
@@ -245,13 +230,6 @@
                    which was never written is a warning and not a defect. -->
               <arg>-Xdoclint:all,-missing</arg>
             </compilerArgs>
-            <annotationProcessorPaths>
-              <path>
-                <groupId>org.projectlombok</groupId>
-                <artifactId>lombok</artifactId>
-                <version>${lombok.version}</version>
-              </path>
-            </annotationProcessorPaths>
           </configuration>
         </plugin>
         <plugin>
