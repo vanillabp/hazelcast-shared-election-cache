@@ -4,8 +4,9 @@
 
   <parent>
     <groupId>io.vanillabp</groupId>
-    <artifactId>hazelcast-shared-election-cache-parent</artifactId>
+    <artifactId>hazelcast-shared-election-cache-shared-parent</artifactId>
     <version>1.0.2-SNAPSHOT</version>
+    <relativePath>../shared-parent/pom.xml</relativePath>
   </parent>
 
   <artifactId>hazelcast-shared-election-cache</artifactId>
@@ -33,11 +34,23 @@
       <artifactId>migration-adapter</artifactId>
     </dependency>
 
+    <!-- the tests stand in for a BPMS adapter of the platform -->
+    <dependency>
+      <groupId>io.vanillabp</groupId>
+      <artifactId>vanillabp-adapter-spi</artifactId>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>io.vanillabp</groupId>
       <artifactId>test-utils</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-api</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- the tests are written against junit-jupiter-api above. This one brings the engine which runs them, and the plugin which analyzes dependencies does not see that -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>

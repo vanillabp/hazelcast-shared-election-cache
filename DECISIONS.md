@@ -138,6 +138,23 @@ library on since.
 POMs written before this entry may still pin what a BOM manages. They are cleaned up in a change of
 their own. A new pin follows this entry from now on.
 
+**Addendum:** The modules which both platforms use now get their versions from a parent POM of
+their own. `core` and the coverage gate inherit `shared-parent/pom.xml`. That POM holds the versions
+of the libraries they use: SLF4J, JUnit, Mockito, AssertJ and Logback. So "sets no version of its
+own" now means that the POM of the shared module sets none. The versions in `shared-parent/pom.xml`
+are pins of ours, although a BOM manages each of these libraries. A shared module cannot import a
+BOM, because either BOM would give it the version of one platform only. Each pin is the older of the
+two versions which the two BOMs manage. Where only one BOM manages the library, it is that BOM's
+version. These versions do not move with Renovate. Renovate leaves the file alone, because it would
+raise a version past the older BOM. Instead, `SharedVersionsTest` in the coverage gate fails when a
+version there is newer than a BOM which manages it, or when both BOMs manage it and it is not the
+older one. Whoever takes a framework update raises a version there when the older BOM raises it.
+The rule "neither BOM manages the library" is now read per module: a platform module pins a library
+which its own BOM does not manage, even where the other BOM does. For that reason `quarkus/pom.xml`
+pins AssertJ, SLF4J and ShrinkWrap. The root POM imports neither BOM any more, and it pins no
+library which a BOM manages, except Hazelcast. This was the clean-up of the older POMs which the
+paragraph above announced.
+
 ### 5. An interval takes an ISO-8601 duration only, on both platforms
 
 Proposed on 2026-12-07, for the next patch release. The platform made the same change for its own

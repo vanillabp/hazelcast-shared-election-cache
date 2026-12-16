@@ -2,10 +2,13 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
+  <!-- built by the aggregator test-coverage-report, but its parent is the shared parent: the
+       gate belongs to neither platform, so its test libraries take the shared versions -->
   <parent>
     <groupId>io.vanillabp</groupId>
-    <artifactId>hazelcast-shared-election-cache-test-coverage-report</artifactId>
+    <artifactId>hazelcast-shared-election-cache-shared-parent</artifactId>
     <version>1.0.2-SNAPSHOT</version>
+    <relativePath>../../shared-parent/pom.xml</relativePath>
   </parent>
 
   <artifactId>hazelcast-shared-election-cache-coverage-gate</artifactId>
@@ -34,6 +37,12 @@
       <artifactId>test-utils</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-api</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- the tests are written against junit-jupiter-api above. This one brings the engine which runs them, and the plugin which analyzes dependencies does not see that -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
@@ -80,6 +89,11 @@
             <coverage.threshold.spring-boot>${coverage.threshold.spring-boot}</coverage.threshold.spring-boot>
             <coverage.threshold.quarkus>${coverage.threshold.quarkus}</coverage.threshold.quarkus>
             <coverage.rule>${coverage.rule}</coverage.rule>
+            <!-- where SharedVersionsTest finds the BOMs of the two platforms. The second
+                 repository is the one which '-Dmaven.repo.local.tail' puts behind the first,
+                 and it stays unresolved when a build names none -->
+            <shared.versions.repository>${settings.localRepository}</shared.versions.repository>
+            <shared.versions.repository.tail>${maven.repo.local.tail}</shared.versions.repository.tail>
           </systemPropertyVariables>
         </configuration>
       </plugin>

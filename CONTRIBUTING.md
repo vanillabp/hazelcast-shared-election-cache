@@ -67,11 +67,6 @@ check off. And write the one a reader needs. The reader is somebody who wires th
 an application, and `@return the value` leaves the same gap, only in more words. A module which
 publishes nothing sets `maven.javadoc.skip`, so a test module never needs comments.
 
-The javadoc plugin cannot see what Lombok generates, because it reads the source and Lombok writes
-bytecode. So a published comment names a property in words. It does not link a getter which is not
-in the file. A published class which gets its constructor from Lombok writes that constructor out.
-Otherwise the documentation shows a constructor without parameters which does not exist.
-
 Two javadoc blocks in a row are the gap neither tool sees. Javadoc keeps the last block before an
 element and silently drops the earlier ones. So a comment somebody wrote and kept up to date appears
 nowhere.
@@ -93,14 +88,33 @@ test which takes the cache away matters as much as the ones which use it. Keep i
 ## What a POM hands an application
 
 A tool which only translates our source belongs in scope `provided`. Write the scope at the
-dependency in the module which uses the tool. Lombok is such a tool, and so is an annotation
-processor. An application asked for a workflow engine. Every jar it did not ask for is one more
-thing to ship, and one more thing to answer a CVE report (a published security issue) about.
+dependency in the module which uses the tool. An annotation processor is such a tool. An
+application asked for a workflow engine. Every jar it did not ask for is one more thing to ship, and
+one more thing to answer a CVE report (a published security issue) about.
 
 `<optional>true</optional>` in a `dependencyManagement` does not work. Maven copies a managed
 version, scope and exclusions into a dependency, but not the optional flag. So the POM we publish
-says nothing at all about that dependency. That is how Lombok reached the runtime classpath of every
-application, here and in the platform.
+says nothing at all about that dependency. That is how a tool of the build once reached the runtime
+classpath of every application, here and in the platform.
+
+## Every module declares what it uses
+
+A module often uses a library which it does not declare, because another dependency brings it
+along. That works until the other dependency leaves. Then a module nobody touched breaks, at
+`testCompile` or in the javadoc gate. So a module declares every library its code and its tests
+use, with the scope it needs. `mvn dependency:analyze` lists two cases:
+
+- **Used undeclared dependencies.** Declare each one in the module which uses it. A class used
+  only by the tests gets scope `test`.
+- **Declared unused dependencies.** Read them, do not obey them. The plugin reads bytecode, so it
+  calls a dependency unused which is needed only at run time, by javadoc or by an annotation
+  processor. The JUnit engine, the BPMS adapter the tests boot with and its database are of this
+  kind. Such a dependency stays, with a comment which says why.
+
+Whoever removes a dependency builds the module and runs the javadoc gate, because javadoc reads
+the annotations of every class it resolves, and the compiler does not: `mvn install` does both.
+The build does not run `dependency:analyze` with `failOnWarning`. It would fail on every
+dependency of the second kind until each one is excluded by name.
 
 ## A POM comment says what this POM does
 

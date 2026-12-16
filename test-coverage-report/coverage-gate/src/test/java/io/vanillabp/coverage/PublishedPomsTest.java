@@ -13,7 +13,7 @@ import io.vanillabp.integration.test.utils.SuppressOutputExtension;
  * What the POMs of this repository hand an application. They hand it no tool which only
  * translates our source, and no property name where a version belongs.
  * <p>
- * Lombok and the processors of Spring Boot and Quarkus are used while javac runs. They have
+ * The annotation processors of Spring Boot and Quarkus are used while javac runs. They have
  * nothing left to do once the class file exists. An application asked for a workflow
  * engine, not for them. Every jar it did not ask for is one more thing to scan, to ship and
  * to answer a CVE report about. The scope which says that is {@code provided}. It puts the
@@ -51,7 +51,6 @@ public class PublishedPomsTest {
    */
   private static final Set<String> TOOLS_OF_THIS_BUILD = Set
       .of(
-          "org.projectlombok:lombok",
           "io.quarkus:quarkus-extension-processor",
           "org.springframework.boot:spring-boot-autoconfigure-processor",
           "org.mapstruct:mapstruct-processor",
@@ -74,6 +73,16 @@ public class PublishedPomsTest {
     PublishedPoms
         .ofTheRepositoryUnderTest(PublishedPoms.THE_FLATTENED_POM)
         .handAnApplicationNoPropertyInsteadOfAValue();
+
+  }
+
+  @Test
+  @DisplayName("no module of this repository gets the BOMs of both platforms")
+  public void noModuleGetsTheBomsOfBothPlatforms() {
+
+    PublishedPoms
+        .ofTheRepositoryUnderTest(PublishedPoms.THE_FLATTENED_POM)
+        .onlyOnePlatformBomPerModule();
 
   }
 
