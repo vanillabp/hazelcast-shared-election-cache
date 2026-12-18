@@ -21,7 +21,7 @@
     <!-- this parent POM is not published, see 'central.publishing.excluded' in the root POM -->
     <central.publishing.excluded>hazelcast-shared-election-cache-quarkus-parent</central.publishing.excluded>
     <!-- Here, next to the BOM import below which reads it, and not in the root POM -->
-    <quarkus.version>3.40.2</quarkus.version>
+    <quarkus.version>4.0.2</quarkus.version>
   </properties>
 
   <!-- Hazelcast stays at the version of the root POM, because the Quarkus BOM does not
