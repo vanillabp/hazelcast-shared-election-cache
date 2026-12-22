@@ -17,7 +17,26 @@
     <!-- a report is published on GitHub Pages and never to Maven Central: the property is
          what the release-parent's central-publishing plugin reads -->
     <skip.central.release>true</skip.central.release>
+    <!-- Here, next to the BOM import below which reads it. Keep it in sync with the property
+         of the same name in spring-boot/pom.xml. -->
+    <spring-boot.version>4.2.1</spring-boot.version>
   </properties>
+
+  <!-- The report resolves the classes of the modules it aggregates like any dependency. The
+       root POM imports no BOM, so without this import Maven would pick the version of a library
+       which the nearest POM in the tree names, and that can be another version than the tests
+       ran with. With the BOM, the report sees the same versions as the Spring Boot module. -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${spring-boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
 
   <dependencies>
     <dependency>

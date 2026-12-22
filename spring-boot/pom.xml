@@ -13,9 +13,10 @@
   <description>Spring Boot auto-configuration contributing the Hazelcast election cache, which replaces VanillaBP's in-memory default.</description>
 
   <properties>
-    <!-- Here, next to the BOM import below which reads it. This is the only Spring Boot
-         module of the repository, so it imports the BOM itself. -->
-    <spring-boot.version>4.1.3</spring-boot.version>
+    <!-- Here, next to the BOM import below which reads it. Keep it in sync with the property
+         of the same name in test-coverage-report/spring-boot/pom.xml, the report of this
+         module, which imports the same BOM. -->
+    <spring-boot.version>4.2.1</spring-boot.version>
   </properties>
 
   <!-- Hazelcast stays at the version of the root POM. A managed entry of a parent beats
