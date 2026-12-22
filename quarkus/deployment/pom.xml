@@ -12,6 +12,33 @@
   <name>VanillaBP shared election cache on Hazelcast - Quarkus extension - Deployment</name>
   <description>Quarkus extension deployment (build steps) of the Hazelcast election cache.</description>
 
+  <!-- For the tests only. The embedded engine of the Camunda 7 adapter brings an older patch of
+       these artifacts. 6.2.19 is the newest patch of the same line, so the engine runs on the API
+       it was built for. Neither the Quarkus BOM nor the Camunda 7 adapter manages them here.
+       Remove the pins once the Camunda 7 adapter brings 6.2.19 or newer itself. -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-core</artifactId>
+        <version>6.2.19</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-beans</artifactId>
+        <version>6.2.19</version>
+        <scope>test</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-jcl</artifactId>
+        <version>6.2.19</version>
+        <scope>test</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
   <dependencies>
     <dependency>
       <groupId>io.quarkus</groupId>
