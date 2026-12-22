@@ -22,7 +22,7 @@
        Quarkus BOM manage, and uses only API which both versions have. The tests of each
        platform module then prove that the shared code works with that platform's version.
        A version which only one BOM manages is taken from that BOM. Checked against Spring
-       Boot 4.1.3 and Quarkus 3.40.2. Raise a version here when the older of the two BOMs
+       Boot 4.2.1 and Quarkus 3.40.2. Raise a version here when the older of the two BOMs
        raises it, and only then. Renovate leaves this file alone for that reason, and
        SharedVersionsTest in the module coverage-gate fails when a version here is newer
        than a BOM which manages it.
@@ -31,8 +31,8 @@
   <properties>
     <!-- a parent POM is not published, see the root POM -->
     <central.publishing.excluded>hazelcast-shared-election-cache-shared-parent</central.publishing.excluded>
-    <!-- Spring Boot manages 6.0.3, Quarkus 6.1.3 -->
-    <junit.version>6.0.3</junit.version>
+    <!-- both manage 6.1.3 -->
+    <junit.version>6.1.3</junit.version>
   </properties>
 
   <dependencyManagement>
@@ -55,7 +55,7 @@
         <version>${junit.version}</version>
       </dependency>
       <dependency>
-        <!-- Spring Boot manages 5.23.0, Quarkus 5.21.0 -->
+        <!-- Spring Boot manages 5.24.0, Quarkus 5.21.0 -->
         <groupId>org.mockito</groupId>
         <artifactId>mockito-core</artifactId>
         <version>5.21.0</version>
@@ -67,10 +67,10 @@
         <version>3.27.7</version>
       </dependency>
       <dependency>
-        <!-- only Spring Boot manages it, 1.5.38. Quarkus logs through its own backend -->
+        <!-- only Spring Boot manages it, 1.6.8. Quarkus logs through its own backend -->
         <groupId>ch.qos.logback</groupId>
         <artifactId>logback-classic</artifactId>
-        <version>1.5.38</version>
+        <version>1.6.8</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

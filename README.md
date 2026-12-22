@@ -15,6 +15,31 @@ the platform wiki explains it under
 [running more than one node](https://github.com/vanillabp/adapter-platform-integration/wiki/Running-more-than-one-node)
 and [the election cache](https://github.com/vanillabp/adapter-platform-integration/wiki/BPMS-migration#the-election-cache).
 
+1. [Documentation and supported platforms](#documentation-and-supported-platforms)<br>
+   The platforms the cache runs on, and the coverage of each.
+2. [Why an application wants this](#why-an-application-wants-this)<br>
+   What a node without a shared record costs.
+3. [Coordinates](#coordinates)<br>
+   The artifact to add for Spring Boot and for Quarkus.
+4. [How the nodes find each other](#how-the-nodes-find-each-other)<br>
+   The modes which decide which addresses a starting node tries.
+5. [A node which finds nobody works, and shares nothing](#a-node-which-finds-nobody-works-and-shares-nothing)<br>
+   The trap of a cluster of one, and how to see it.
+6. [What it costs when the cache is away](#what-it-costs-when-the-cache-is-away)<br>
+   Nothing fails, and elections ask all adapters again.
+7. [Which cluster a node joins](#which-cluster-a-node-joins)<br>
+   Why the cluster name comes from the application.
+8. [Configuration](#configuration)<br>
+   Every property of the cache, with its default.
+9. [Which Hazelcast versions](#which-hazelcast-versions)<br>
+   The Hazelcast version the cache is built against, and what it needs.
+10. [What the metrics show](#what-the-metrics-show)<br>
+    The counters to watch, and what they tell you.
+11. [Releasing](#releasing)<br>
+    How a maintainer starts a release, and when it refuses.
+12. [Building and testing](#building-and-testing)<br>
+    The build command, and how the tests form a cluster.
+
 ## Documentation and supported platforms
 
 This cache runs on both platforms VanillaBP supports:

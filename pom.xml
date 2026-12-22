@@ -84,16 +84,17 @@
     <!-- the Camunda 7 adapter, which the tests of the platform modules boot with. A release
          of this repository raises it to the released version on its release branch -->
     <camunda7-adapter.version>2.0.2-SNAPSHOT</camunda7-adapter.version>
-    <!-- Hazelcast 5.7.0 rather than the 5.5.0 which Spring Boot 4.1 manages. 5.7 is the first
-         Hazelcast which supports Java 25, and the community edition gets fixes only with a new
-         minor version, so 5.5 gets none any more. An application whose Spring Boot BOM brings
-         5.5.0 still works: the code compiles against 5.5.0 and calls the same methods. All nodes
-         of one application must run the same minor version, see README.md. Remove this pin once
-         the Spring Boot version of this repository manages 5.7 or newer; Spring Boot 4.2 does. -->
+    <!-- Hazelcast 5.7.0, the version which Spring Boot 4.2 manages. 5.7 is the first Hazelcast
+         which supports Java 25, and the community edition gets fixes only with a new minor
+         version. The Quarkus BOM does not manage Hazelcast, and core imports no BOM, so they
+         take it from here. An application on Spring Boot 4.1, whose BOM brings 5.5.0, still
+         works: the code calls no method which 5.5.0 lacks. All nodes of one application must
+         run the same minor version, see README.md. -->
     <hazelcast.version>5.7.0</hazelcast.version>
     <!-- A platform version stands in the POM which imports that platform's BOM, next to the
          import which reads it, and not here. This POM imports neither BOM. Spring Boot is in
-         spring-boot/pom.xml, Quarkus in quarkus/pom.xml. -->
+         spring-boot/pom.xml and test-coverage-report/spring-boot/pom.xml, Quarkus in
+         quarkus/pom.xml. Keep those of one platform in sync. -->
   </properties>
 
   <!-- Every module inherits this POM, the Spring Boot modules and the Quarkus modules alike.

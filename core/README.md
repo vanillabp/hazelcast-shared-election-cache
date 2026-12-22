@@ -5,6 +5,17 @@ member that map lives in. No Spring, no CDI, and no BPMS adapter. The two platfo
 the configuration and create beans. So everything worth reading about this cache is in this
 module.
 
+1. [What a hint is filed under](#what-a-hint-is-filed-under)<br>
+   How the key of a hint is built.
+2. [The two lifetimes are per entry](#the-two-lifetimes-are-per-entry)<br>
+   Why each entry carries its own time-to-live.
+3. [Nothing may cost an operation](#nothing-may-cost-an-operation)<br>
+   How every failure turns into an empty cache.
+4. [What the log has to make visible](#what-the-log-has-to-make-visible)<br>
+   How the log shows a member which is alone.
+5. [Where the member's configuration comes from](#where-the-members-configuration-comes-from)<br>
+   The member is built from the properties and from nothing else.
+
 ## What a hint is filed under
 
 The platform hands over three strings, and `ElectionCacheKey` joins them with `|`. They are the
