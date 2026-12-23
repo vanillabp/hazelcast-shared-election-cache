@@ -19,6 +19,12 @@
       "matchUpdateTypes": ["minor", "major"],
       "automerge": false,
       "addLabels": ["needs-doc-update"]
+    },
+    {
+      "description": "The Spring pins of the Quarkus deployment module are for the tests only. They give the embedded engine of the Camunda 7 adapter the newest patch of the Spring line it was built for, which is 6.x. Spring 7 is a different line, so Renovate offers only patches and minors of 6.x here. The comment at the pins says when they go.",
+      "matchFileNames": ["quarkus/deployment/pom.xml"],
+      "matchPackageNames": ["org.springframework:*"],
+      "allowedVersions": "/^6\\./"
     }
   ]
 }
