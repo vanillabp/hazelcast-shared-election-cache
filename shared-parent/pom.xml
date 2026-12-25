@@ -22,7 +22,7 @@
        Quarkus BOM manage, and uses only API which both versions have. The tests of each
        platform module then prove that the shared code works with that platform's version.
        A version which only one BOM manages is taken from that BOM. Checked against Spring
-       Boot 4.2.1 and Quarkus 3.40.2. Raise a version here when the older of the two BOMs
+       Boot 4.2.1 and Quarkus 4.0.2.1. Raise a version here when the older of the two BOMs
        raises it, and only then. Renovate leaves this file alone for that reason, and
        SharedVersionsTest in the module coverage-gate fails when a version here is newer
        than a BOM which manages it.
@@ -38,11 +38,10 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
-        <!-- Spring Boot manages 2.0.20. The Quarkus BOM does not manage it, and Quarkus itself
-             is built with 2.0.18 -->
+        <!-- both manage 2.0.20 -->
         <groupId>org.slf4j</groupId>
         <artifactId>slf4j-api</artifactId>
-        <version>2.0.18</version>
+        <version>2.0.20</version>
       </dependency>
       <dependency>
         <groupId>org.junit.jupiter</groupId>
@@ -55,10 +54,10 @@
         <version>${junit.version}</version>
       </dependency>
       <dependency>
-        <!-- Spring Boot manages 5.24.0, Quarkus 5.21.0 -->
+        <!-- both manage 5.24.0 -->
         <groupId>org.mockito</groupId>
         <artifactId>mockito-core</artifactId>
-        <version>5.21.0</version>
+        <version>5.24.0</version>
       </dependency>
       <dependency>
         <!-- only Spring Boot manages it, 3.27.7 -->

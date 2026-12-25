@@ -21,7 +21,7 @@
     <!-- this parent POM is not published, see 'central.publishing.excluded' in the root POM -->
     <central.publishing.excluded>hazelcast-shared-election-cache-quarkus-parent</central.publishing.excluded>
     <!-- Here, next to the BOM import below which reads it, and not in the root POM -->
-    <quarkus.version>3.40.2.1</quarkus.version>
+    <quarkus.version>4.0.2.1</quarkus.version>
   </properties>
 
   <!-- Hazelcast stays at the version of the root POM, because the Quarkus BOM does not
@@ -45,17 +45,9 @@
         <version>3.27.7</version>
       </dependency>
       <dependency>
-        <!-- The Quarkus BOM does not manage the SLF4J API, and Quarkus itself is built with
-             2.0.18. The core module, which both platforms use, takes the same version from
-             shared-parent/pom.xml. Remove this pin once the Quarkus BOM manages it. -->
-        <groupId>org.slf4j</groupId>
-        <artifactId>slf4j-api</artifactId>
-        <version>2.0.20</version>
-      </dependency>
-      <dependency>
         <!-- for the tests only. quarkus-junit-internal brings it, because QuarkusUnitTest
              takes the application as a ShrinkWrap archive. The Quarkus BOM does not manage
-             it, so this is the version quarkus-junit-internal 3.40.2 brings. Remove this pin
+             it, so this is the version quarkus-junit-internal 4.0.2.1 brings. Remove this pin
              once the Quarkus BOM manages it. -->
         <groupId>org.jboss.shrinkwrap</groupId>
         <artifactId>shrinkwrap-api</artifactId>

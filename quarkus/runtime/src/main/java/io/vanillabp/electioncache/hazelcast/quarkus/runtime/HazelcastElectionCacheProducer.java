@@ -24,8 +24,8 @@ import jakarta.inject.Singleton;
 
 /**
  * Provides the election cache which the nodes of one application share. Adding the dependency is
- * all the wiring there is. This bean is not a {@code DefaultBean}, but the in-memory cache of the
- * platform is. So the cache of the platform steps back on its own.
+ * all the wiring there is. This bean is not a {@code @Reserve} bean, but the in-memory cache of
+ * the platform is one. So the cache of the platform steps back on its own.
  * <p>
  * The lifetimes of a hint do NOT belong to this repository. They are read from the section of the
  * platform (<code>vanillabp.workflow-adapter-cache.time-to-live</code> and
