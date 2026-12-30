@@ -24,7 +24,7 @@ The price is that forming the cluster becomes part of the deployment, and that p
 member which finds nobody forms a cluster of one, and nothing looks wrong. Every node has its private
 cache again. The application behaves exactly as before, and the problem which brought the team here
 is still there. That is why the size of the cluster is stated at startup. Every change of members is
-logged with the new size. And a member which is alone repeats that warning for as long as it is
+logged with the new size, at DEBUG. And a member which is alone repeats that warning for as long as it is
 alone. So discovery, the way nodes find each other, is part of this repository's design and not
 just a sentence in its README. It supports all four ways a deployment can offer for this: multicast, a list of
 a few members, a headless Kubernetes service resolved through DNS, and the endpoints of a Kubernetes
