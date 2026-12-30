@@ -3,6 +3,8 @@ package io.vanillabp.electioncache.hazelcast;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
+import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,11 +37,13 @@ public class ClusterVisibilityTest {
     try {
       assertThat(output.getAll()).contains("cluster-visibility-alone-test");
       assertThat(output.getAll()).contains("1 member(s)");
+      assertThat(levelsOf(output, "VanillaBP shares its BPMS elections")).containsExactly("INFO");
 
       TestCluster
           .await(
               () -> countOf(output, "consists of this node alone") >= 2,
               "the warning about being alone to be repeated");
+      assertThat(levelsOf(output, "consists of this node alone")).containsOnly("WARN");
     } finally {
       member.close();
     }
@@ -47,7 +51,7 @@ public class ClusterVisibilityTest {
   }
 
   @Test
-  @DisplayName("A member joining and leaving is logged with the size after it")
+  @DisplayName("A member joining and leaving is logged at DEBUG with the size after it")
   public void everyMembershipChangeIsLogged(
       final CapturedOutput output) {
 
@@ -83,9 +87,35 @@ public class ClusterVisibilityTest {
               () -> output.getAll().contains("left Hazelcast cluster"),
               "the line about the second member leaving");
       assertThat(output.getAll()).contains("one probing walk");
+
+      // nodes come and go with every deployment. Nobody has to act on that, and a node which
+      // ends up alone has a warning of its own
+      assertThat(levelsOf(output, "joined Hazelcast cluster")).containsOnly("DEBUG");
+      assertThat(levelsOf(output, "left Hazelcast cluster")).containsOnly("DEBUG");
     } finally {
       first.close();
     }
+
+  }
+
+  /**
+   * The levels at which a sentence was logged. The console pattern of logback writes the level in
+   * front of the message.
+   */
+  private static List<String> levelsOf(
+      final CapturedOutput output,
+      final String sentence) {
+
+    return output
+        .getAll()
+        .lines()
+        .filter(line -> line.contains(sentence))
+        .map(line -> Stream
+            .of("DEBUG", "INFO", "WARN", "ERROR")
+            .filter(level -> line.contains(" %s ".formatted(level)))
+            .findFirst()
+            .orElse(line))
+        .toList();
 
   }
 

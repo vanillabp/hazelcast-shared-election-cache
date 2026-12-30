@@ -58,8 +58,9 @@ next line says how long this has been going on.
 ## What the log has to make visible
 
 A member which finds nobody forms a cluster of one, and nothing looks wrong. That is why
-`ClusterVisibility` exists. It states the size of the cluster at startup. It logs every change of
-members with the new size. And it warns for as long as this member is alone. The sentences
+`ClusterVisibility` exists. It states the size of the cluster at startup, at INFO. It warns for as
+long as this member is alone. And it logs every change of members with the new size, at DEBUG,
+because nodes come and go with every deployment. After the start, nothing is at INFO. The sentences
 themselves live in `ElectionCacheMessages`, one place for both platform modules. Each of them is
 meant to end an operator's search, not just to record an event.
 
