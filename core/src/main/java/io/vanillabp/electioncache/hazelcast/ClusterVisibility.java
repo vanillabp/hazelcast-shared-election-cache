@@ -19,10 +19,12 @@ import com.hazelcast.core.HazelcastInstance;
  * <p>
  * A member which finds nobody forms a cluster of one, and everything looks fine. There is no
  * exception and no failed request, and the application behaves exactly as with the in-memory
- * default. So the size of the cluster is logged at startup. Every change of the members is logged
- * with the size after it. And a member which is alone says so again and again, for as long as it
- * stays alone. Nobody should need a debugger to tell "the cache is shared" from "the cache
- * exists".
+ * default. So the size of the cluster is logged at INFO at startup. And a member which is alone
+ * says so at WARN again and again, for as long as it stays alone. Nobody should need a debugger to
+ * tell "the cache is shared" from "the cache exists".
+ * <p>
+ * Every change of the members is logged with the size after it, at DEBUG. Nodes come and go with
+ * every deployment, and nobody has to act on that.
  */
 public class ClusterVisibility implements AutoCloseable {
 
@@ -147,7 +149,8 @@ public class ClusterVisibility implements AutoCloseable {
   }
 
   /**
-   * Logs every member which joins or leaves, with the size of the cluster after it.
+   * Logs every member which joins or leaves, with the size of the cluster after it. That is
+   * normal work, so it is DEBUG. {@link #warnWhileAlone()} reports the one change which matters.
    */
   private class Membership implements MembershipListener {
 
@@ -156,7 +159,7 @@ public class ClusterVisibility implements AutoCloseable {
         final MembershipEvent event) {
 
       log
-          .info(
+          .debug(
               ElectionCacheMessages
                   .memberJoined(
                       event.getMember().getAddress().toString(),
@@ -170,7 +173,7 @@ public class ClusterVisibility implements AutoCloseable {
         final MembershipEvent event) {
 
       log
-          .info(
+          .debug(
               ElectionCacheMessages
                   .memberLeft(
                       event.getMember().getAddress().toString(),

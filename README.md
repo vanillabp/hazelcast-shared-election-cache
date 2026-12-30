@@ -211,8 +211,13 @@ membership.
 ```
 
 A node which is alone says so at startup. It keeps saying it every five minutes, together with what
-to check for the mode it uses. Each member which joins or leaves is logged with the new size of the
-cluster.
+to check for the mode it uses. You see both lines without any logging configuration. The first one is
+at INFO, the second one at WARN.
+
+After the start, this cache writes nothing at INFO. Each member which joins or leaves is logged at
+DEBUG, with the new size of the cluster. To see these lines, set the logger
+`io.vanillabp.electioncache.hazelcast` to DEBUG. The first node of a cluster says `1 member(s)` at
+startup and warns that it is alone. When another node joins, the warning stops.
 
 ## What it costs when the cache is away
 
